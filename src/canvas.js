@@ -28,6 +28,11 @@ addEventListener('mouseup', (event) => {
     }
 })
 
+let orbitCenter = {
+    x: canvas.width / 2,
+    y: canvas.height / 2
+}
+
 var mouse = {
     x: canvas.width / 2,
     y: canvas.height / 2
@@ -47,22 +52,21 @@ class Particle {
         this.distanceFromCenter = randomIntFromRange(50, 150);
         this.radians = Math.random() * Math.PI * 2;
         this.velocity = 0.05;
-        this.lastMousePosi = { x: this.x, y: this.y };
+        this.lastMousePosi = { x: orbitCenter.x, y: orbitCenter.y };
 
         this.update = () => {
             // for smoothing we use line instead of circles
             const lastPoint = { x: this.x, y: this.y };
 
-
-            // dRAG EFFECT ON MOUSE MOVE
+            // ONLY update orbit center when mouse is pressed
             if (isMousePressed) {
                 this.lastMousePosi.x += (mouse.x - this.lastMousePosi.x) * 0.05;
                 this.lastMousePosi.y += (mouse.y - this.lastMousePosi.y) * 0.05;
-
-                this.radians += this.velocity;
-                this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
-                this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
             }
+
+            this.radians += this.velocity;
+            this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
+            this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
 
             this.draw(lastPoint);
         }
