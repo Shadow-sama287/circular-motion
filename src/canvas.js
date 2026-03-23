@@ -52,21 +52,32 @@ class Particle {
         this.distanceFromCenter = randomIntFromRange(50, 150);
         this.radians = Math.random() * Math.PI * 2;
         this.velocity = 0.05;
-        this.lastMousePosi = { x: orbitCenter.x, y: orbitCenter.y };
+        this.randomVelocity = {
+            x: (Math.random() - 0.5) * 4,
+            y: (Math.random() - 0.5) * 4
+        };
 
         this.update = () => {
-            // for smoothing we use line instead of circles
             const lastPoint = { x: this.x, y: this.y };
 
-            // ONLY update orbit center when mouse is pressed
             if (isMousePressed) {
-                this.lastMousePosi.x += (mouse.x - this.lastMousePosi.x) * 0.05;
-                this.lastMousePosi.y += (mouse.y - this.lastMousePosi.y) * 0.05;
-            }
+                // Orbital movement around mouse
+                this.radians += this.velocity;
+                this.x = mouse.x + Math.cos(this.radians) * this.distanceFromCenter;
+                this.y = mouse.y + Math.sin(this.radians) * this.distanceFromCenter;
+            } else {
+                // Random movement
+                this.x += this.randomVelocity.x;
+                this.y += this.randomVelocity.y;
 
-            this.radians += this.velocity;
-            this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
-            this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
+                // Bounce off walls
+                if (this.x - this.radius <= 0 || this.x + this.radius >= canvas.width) {
+                    this.randomVelocity.x = -this.randomVelocity.x;
+                }
+                if (this.y - this.radius <= 0 || this.y + this.radius >= canvas.height) {
+                    this.randomVelocity.y = -this.randomVelocity.y;
+                }
+            }
 
             this.draw(lastPoint);
         }
