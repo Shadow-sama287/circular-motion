@@ -1,4 +1,4 @@
-// import { randomIntFromRange, randomColor, distance } from './utils/utils.js';
+import { randomIntFromRange, randomColor, distance } from './utils/utils.js';
 // import { color3 } from './utils/colorArrays.js';
 
 const canvas = document.querySelector('canvas');
@@ -24,13 +24,28 @@ addEventListener('mousemove', (event) => {
     mouse.y = event.clientY;
 })
 
-class Circle {
+class Particle {
     constructor(x, y, radius, color) {
         this.x = x;
         this.y = y;
         this.radius = radius;
         this.color = color;
+        this.distanceFromCenter = randomIntFromRange(50, 150);
+        this.radians = Math.random() * Math.PI * 2;
+        this.velocity = 0.05;
+        this.lastMousePosi = { x: x, y: y };
 
+        this.update = () => {
+            // dRAG EFFECT ON MOUSE MOVE
+            this.lastMousePosi.x += (mouse.x - this.lastMousePosi.x) * 0.05;
+            this.lastMousePosi.y += (mouse.y - this.lastMousePosi.y) * 0.05;
+
+            this.radians += this.velocity;
+            this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
+            this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
+
+            this.draw();
+        }
 
         this.draw = () => {
             c.beginPath();
@@ -39,24 +54,28 @@ class Circle {
             c.fill();
             c.closePath();
         }
-
-        this.update = () => {
-            //Start here
-
-            this.draw();
-        }
     }
 }
 
+let particles;
 function init() {
-    //idk but maybe i think we put the created objects and shapes
+    particles = [];
+
+    for (let i = 0; i < 5; i++) {
+        particles.push(new Particle(canvas.width / 2, canvas.height / 2, 5, 'blue'));
+    }
 }
 
 function animate() {
     requestAnimationFrame(animate);
-    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = 'rgba(255,255,255, 0.065)';
+    c.fillRect(0, 0, canvas.width, canvas.height);
 
-    c.fillText('dattebayo', mouse.x, mouse.y)
+    particles.forEach(particle => {
+        particle.update();
+    });
+
+    // c.fillText('dattebayo', mouse.x, mouse.y);
     //call the object.update() method
 }
 
