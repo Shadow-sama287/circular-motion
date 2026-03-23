@@ -56,20 +56,28 @@ class Particle {
             x: (Math.random() - 0.5) * 4,
             y: (Math.random() - 0.5) * 4
         };
-        this.orbitCenter = { x: x, y: y }; // Smooth orbital center
+        this.orbitCenter = { x: mouse.x, y: mouse.y }; // Start at mouse position
+        this.targetX = this.x; // Target position for smooth transitions
+        this.targetY = this.y;
 
         this.update = () => {
             const lastPoint = { x: this.x, y: this.y };
 
             if (isMousePressed) {
-                // Smooth orbital center towards mouse
-                this.orbitCenter.x += (mouse.x - this.orbitCenter.x) * 0.05;
-                this.orbitCenter.y += (mouse.y - this.orbitCenter.y) * 0.05;
+                // Smooth orbit center towards mouse
+                this.orbitCenter.x += (mouse.x - this.orbitCenter.x) * 0.02;
+                this.orbitCenter.y += (mouse.y - this.orbitCenter.y) * 0.02;
 
-                // Orbital movement around smoothed center
+                // Calculate target orbital position
+                const targetX = this.orbitCenter.x + Math.cos(this.radians) * this.distanceFromCenter;
+                const targetY = this.orbitCenter.y + Math.sin(this.radians) * this.distanceFromCenter;
+
+                // Smooth particle position towards target
+                this.x += (targetX - this.x) * 0.1;
+                this.y += (targetY - this.y) * 0.1;
+
+                // Update radians for next frame
                 this.radians += this.velocity;
-                this.x = this.orbitCenter.x + Math.cos(this.radians) * this.distanceFromCenter;
-                this.y = this.orbitCenter.y + Math.sin(this.radians) * this.distanceFromCenter;
             } else {
                 // Random movement
                 this.x += this.randomVelocity.x;
