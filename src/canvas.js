@@ -49,7 +49,7 @@ class Particle {
         this.y = y;
         this.radius = radius;
         this.color = color;
-        this.distanceFromCenter = randomIntFromRange(50, 150);
+        this.distanceFromCenter = { x: randomIntFromRange(50, 150), y: randomIntFromRange(50, 150) };
         this.radians = Math.random() * Math.PI * 2;
         this.velocity = 0.05;
         this.randomVelocity = {
@@ -69,12 +69,12 @@ class Particle {
                 this.orbitCenter.y += (mouse.y - this.orbitCenter.y) * 0.02;
 
                 // Calculate target orbital position
-                const targetX = this.orbitCenter.x + Math.cos(this.radians) * this.distanceFromCenter;
-                const targetY = this.orbitCenter.y + Math.sin(this.radians) * this.distanceFromCenter;
+                const targetX = this.orbitCenter.x + Math.cos(this.radians) * this.distanceFromCenter.x;
+                const targetY = this.orbitCenter.y + Math.sin(this.radians) * this.distanceFromCenter.y;
 
                 // Smooth particle position towards target
-                this.x += (targetX - this.x) * 0.1;
-                this.y += (targetY - this.y) * 0.1;
+                this.x += (targetX - this.x) * 0.05;
+                this.y += (targetY - this.y) * 0.05;
 
                 // Update radians for next frame
                 this.radians += this.velocity;
@@ -111,7 +111,7 @@ let particles;
 function init() {
     particles = [];
 
-    for (let i = 0; i < 500; i++) {
+    for (let i = 0; i < 250; i++) {
         let randomRadius = randomIntFromRange(1, 7)
         particles.push(new Particle(canvas.width / 2, canvas.height / 2, randomRadius, randomColor(color10)));
     }
@@ -121,7 +121,6 @@ function animate() {
     requestAnimationFrame(animate);
     c.fillStyle = 'rgba(255,255,255, 0.065)';
     c.fillRect(0, 0, canvas.width, canvas.height);
-    console.log(isMousePressed);
 
 
     particles.forEach(particle => {
