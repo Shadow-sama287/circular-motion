@@ -79,3 +79,12 @@ export const color9 = [
     '#3783FF',
     '#4815AA'
 ]
+
+// the cyberpunk
+export const color10 = [
+    '#00ff9f',
+    '#00b8ff',
+    '#001eff',
+    '#bd00ff',
+    '#d600ff'
+];

@@ -1,5 +1,5 @@
 import { randomIntFromRange, randomColor, distance } from './utils/utils.js';
-// import { color3 } from './utils/colorArrays.js';
+import { color10 } from './utils/colorArrays.js';
 
 const canvas = document.querySelector('canvas');
 const c = canvas.getContext('2d');
@@ -12,6 +12,20 @@ addEventListener('resize', () => {
     canvas.height = innerHeight
 
     init()
+})
+
+let isMousePressed = false;
+
+addEventListener('mousedown', (event) => {
+    if (event.button === 0) { //left click
+        isMousePressed = true;
+    }
+})
+
+addEventListener('mouseup', (event) => {
+    if (event.button === 0) { //left click
+        isMousePressed = false;
+    }
 })
 
 var mouse = {
@@ -33,9 +47,13 @@ class Particle {
         this.distanceFromCenter = randomIntFromRange(50, 150);
         this.radians = Math.random() * Math.PI * 2;
         this.velocity = 0.05;
-        this.lastMousePosi = { x: x, y: y };
+        this.lastMousePosi = { x: this.x, y: this.y };
 
         this.update = () => {
+            // for smoothing we use line instead of circles
+            const lastPoint = { x: this.x, y: this.y };
+
+
             // dRAG EFFECT ON MOUSE MOVE
             this.lastMousePosi.x += (mouse.x - this.lastMousePosi.x) * 0.05;
             this.lastMousePosi.y += (mouse.y - this.lastMousePosi.y) * 0.05;
@@ -44,14 +62,16 @@ class Particle {
             this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
             this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
 
-            this.draw();
+            this.draw(lastPoint);
         }
 
-        this.draw = () => {
+        this.draw = (lastPoint) => {
             c.beginPath();
-            c.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
-            c.fillStyle = this.color;
-            c.fill();
+            c.strokeStyle = this.color;
+            c.lineWidth = this.radius;
+            c.moveTo(lastPoint.x, lastPoint.y);
+            c.lineTo(this.x, this.y);
+            c.stroke();
             c.closePath();
         }
     }
@@ -61,8 +81,9 @@ let particles;
 function init() {
     particles = [];
 
-    for (let i = 0; i < 5; i++) {
-        particles.push(new Particle(canvas.width / 2, canvas.height / 2, 5, 'blue'));
+    for (let i = 0; i < 50; i++) {
+        let randomRadius = randomIntFromRange(1, 7)
+        particles.push(new Particle(canvas.width / 2, canvas.height / 2, randomRadius, randomColor(color10)));
     }
 }
 
@@ -70,6 +91,8 @@ function animate() {
     requestAnimationFrame(animate);
     c.fillStyle = 'rgba(255,255,255, 0.065)';
     c.fillRect(0, 0, canvas.width, canvas.height);
+    console.log(isMousePressed);
+
 
     particles.forEach(particle => {
         particle.update();
