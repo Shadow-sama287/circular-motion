@@ -56,15 +56,20 @@ class Particle {
             x: (Math.random() - 0.5) * 4,
             y: (Math.random() - 0.5) * 4
         };
+        this.orbitCenter = { x: x, y: y }; // Smooth orbital center
 
         this.update = () => {
             const lastPoint = { x: this.x, y: this.y };
 
             if (isMousePressed) {
-                // Orbital movement around mouse
+                // Smooth orbital center towards mouse
+                this.orbitCenter.x += (mouse.x - this.orbitCenter.x) * 0.05;
+                this.orbitCenter.y += (mouse.y - this.orbitCenter.y) * 0.05;
+
+                // Orbital movement around smoothed center
                 this.radians += this.velocity;
-                this.x = mouse.x + Math.cos(this.radians) * this.distanceFromCenter;
-                this.y = mouse.y + Math.sin(this.radians) * this.distanceFromCenter;
+                this.x = this.orbitCenter.x + Math.cos(this.radians) * this.distanceFromCenter;
+                this.y = this.orbitCenter.y + Math.sin(this.radians) * this.distanceFromCenter;
             } else {
                 // Random movement
                 this.x += this.randomVelocity.x;
@@ -98,7 +103,7 @@ let particles;
 function init() {
     particles = [];
 
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 500; i++) {
         let randomRadius = randomIntFromRange(1, 7)
         particles.push(new Particle(canvas.width / 2, canvas.height / 2, randomRadius, randomColor(color10)));
     }
