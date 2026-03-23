@@ -49,7 +49,7 @@ class Particle {
         this.y = y;
         this.radius = radius;
         this.color = color;
-        this.distanceFromCenter = { x: randomIntFromRange(50, 150), y: randomIntFromRange(50, 150) };
+        this.distanceFromCenter = { x: randomIntFromRange(100, 150), y: 200 };
         this.radians = Math.random() * Math.PI * 2;
         this.velocity = 0.05;
         this.randomVelocity = {
