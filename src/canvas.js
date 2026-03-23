@@ -55,12 +55,14 @@ class Particle {
 
 
             // dRAG EFFECT ON MOUSE MOVE
-            this.lastMousePosi.x += (mouse.x - this.lastMousePosi.x) * 0.05;
-            this.lastMousePosi.y += (mouse.y - this.lastMousePosi.y) * 0.05;
+            if (isMousePressed) {
+                this.lastMousePosi.x += (mouse.x - this.lastMousePosi.x) * 0.05;
+                this.lastMousePosi.y += (mouse.y - this.lastMousePosi.y) * 0.05;
 
-            this.radians += this.velocity;
-            this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
-            this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
+                this.radians += this.velocity;
+                this.x = this.lastMousePosi.x + Math.cos(this.radians) * this.distanceFromCenter;
+                this.y = this.lastMousePosi.y + Math.sin(this.radians) * this.distanceFromCenter;
+            }
 
             this.draw(lastPoint);
         }
